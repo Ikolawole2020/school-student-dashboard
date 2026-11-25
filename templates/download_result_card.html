@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Result Card - {{ student.name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #ffffff; color: #1a1a1a; padding: 20px; }
+    .result-card { font-family: 'Inter', sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+    .school-header { text-align: center; border-bottom: 3px solid #059669; padding-bottom: 20px; margin-bottom: 30px; }
+    .school-logo { width: 60px; height: 60px; }
+    .school-name { font-size: 24px; font-weight: 800; color: #059669; margin: 10px 0 5px 0; }
+    .school-sub { font-size: 14px; color: #666; }
+    .summary-stats { display: flex; gap: 15px; margin-bottom: 30px; }
+    .stat-box { flex: 1; background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center; }
+    .stat-value { font-size: 20px; font-weight: bold; color: #059669; display: block; }
+    .stat-label { font-size: 12px; color: #666; display: block; margin-top: 4px; }
+    .student-info { display: flex; justify-content: space-between; margin-bottom: 30px; background: #f8f9fa; padding: 15px; border-radius: 8px; }
+    .student-info div { flex: 1; }
+    .comment-label { font-weight: bold; color: #059669; display: block; margin-bottom: 5px; font-size: 14px; }
+    .results-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+    .results-table th { background: #059669; color: white; padding: 10px; text-align: left; font-size: 14px; }
+    .results-table td { padding: 10px; border-bottom: 1px solid #dee2e6; font-size: 14px; }
+    .results-table tr:nth-child(even) td { background: #f8f9fa; }
+    .total-row { font-weight: bold; background: #e9ecef !important; }
+    .comments-section { margin-top: 30px; border-top: 2px solid #059669; padding-top: 20px; }
+    .comment-box { margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 6px; }
+    .signature-area { margin-top: 30px; display: flex; justify-content: space-between; align-items: flex-end; }
+    .signature-img { max-height: 60px; border: 1px solid #ccc; padding: 5px; background: white; }
+    .signature-line { border-top: 1px solid #333; width: 200px; margin-top: 10px; font-size: 12px; text-align: center; }
+    .download-bar { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1000; background: #059669; color: white; padding: 12px 24px; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-weight: 600; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .download-bar:hover { background: #047857; }
+    @media print {
+      .download-bar { display: none !important; }
+      body { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="download-bar" onclick="downloadImage()">
+    <i class="fa-solid fa-download me-1"></i> Download Result as Image
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div class="school-header">
+      {% if student.profile_picture and not student.profile_picture.startswith('default-') %}
+      <img src="/uploads/{{ student.profile_picture }}" alt="School Logo" class="school-logo" />
+      {% else %}
+      <div class="school-logo" style="background: #059669; color: white; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold;">
+        <i class="fa-solid fa-school"></i>
+      </div>
+      {% endif %}
+      <div class="school-name">Starlight Model School</div>
+      <div class="school-sub">Academic Result Card</div>
+    </div>
+
+   {% set total_score = results | sum(attribute='total_score') %}
+   {% set avg_pct = (results | sum(attribute='percentage')) / results | length %}
+   {% set avg_grade = grade_for(avg_pct) %}
+   {% set first = results[0] %}
+
+   <div class="summary-stats">
+     <div class="stat-box">
+       <span class="stat-value">{{ "%.2f" | format(avg_pct) }}%</span>
+       <span class="stat-label">Average Percentage</span>
+     </div>
+     <div class="stat-box">
+       <span class="stat-value">{{ total_score | round(0) | int }}</span>
+       <span class="stat-label">Total Score</span>
+     </div>
+     <div class="stat-box">
+       <span class="stat-value">{{ avg_grade }}</span>
+       <span class="stat-label">Average Grade</span>
+     </div>
+     <div class="stat-box">
+       <span class="stat-value">{{ results | length }}</span>
+       <span class="stat-label">Subjects</span>
+     </div>
+   </div>
+
+   <div class="student-info">
+     <div>
+       <div class="comment-label">Student Name</div>
+       <div style="font-size: 16px; font-weight: 600;">{{ student.name }}</div>
+     </div>
+     <div>
+       <div class="comment-label">Student ID</div>
+       <div style="font-size: 16px; font-weight: 600;">{{ student.student_public_id }}</div>
+     </div>
+     <div>
+       <div class="comment-label">Class</div>
+       <div style="font-size: 16px; font-weight: 600;">{{ student.class_rel.class_name if student.class_rel else 'N/A' }}</div>
+     </div>
+     <div>
+       <div class="comment-label">Term</div>
+       <div style="font-size: 16px; font-weight: 600;">{{ term }}</div>
+     </div>
+   </div>
+
+   <table class="results-table">
+     <thead>
+       <tr>
+         <th>Subject</th>
+         <th style="width: 90px;">Test Score</th>
+         <th style="width: 90px;">Exam Score</th>
+         <th style="width: 100px;">Total Score</th>
+         <th style="width: 110px;">Percentage</th>
+         <th style="width: 80px;">Grade</th>
+       </tr>
+     </thead>
+     <tbody>
+       {% for r in results %}
+       <tr>
+         <td class="fw-semibold">{{ r.subject }}</td>
+         <td>{{ r.test_score }}</td>
+         <td>{{ r.exam_score }}</td>
+         <td>{{ r.total_score }}</td>
+         <td>{{ "%.1f"|format(r.percentage) }}%</td>
+         <td>{{ r.grade }}</td>
+       </tr>
+       {% endfor %}
+       <tr class="total-row">
+         <td colspan="3" class="text-end">Grand Total</td>
+         <td>{{ total_score | round(0) | int }}</td>
+         <td>{{ "%.1f"|format(avg_pct) }}%</td>
+         <td>{{ avg_grade }}</td>
+       </tr>
+     </tbody>
+   </table>
+
+   <div class="comments-section">
+     {% if first.teacher_comment %}
+     <div class="comment-box">
+       <span class="comment-label">Teacher Comment:</span>
+       <span>{{ first.teacher_comment }}</span>
+     </div>
+     {% endif %}
+     {% if first.principal_comment %}
+     <div class="comment-box">
+       <span class="comment-label">Principal Comment:</span>
+       <span>{{ first.principal_comment }}</span>
+     </div>
+     {% endif %}
+     {% if first.remark %}
+     <div class="comment-box">
+       <span class="comment-label">Remark:</span>
+       <span>{{ first.remark }}</span>
+     </div>
+     {% endif %}
+   </div>
+
+   <div class="signature-area">
+     <div>
+       {% if first.signature_image %}
+       <img src="/uploads/{{ first.signature_image }}" alt="Signature" class="signature-img" />
+       {% else %}
+       <div class="signature-line"><i class="fa-solid fa-pen-nib"></i> Authorized Signature</div>
+       {% endif %}
+     </div>
+     <div class="signature-line"><i class="fa-solid fa-calendar"></i> Date</div>
+   </div>
+  </div>
+
+  <script>
+    async function downloadImage() {
+      const card = document.getElementById('resultCard');
+      const canvas = await html2canvas(card, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#ffffff',
+        width: card.scrollWidth,
+        height: card.scrollHeight,
+      });
+      const link = document.createElement('a');
+      link.download = 'result_{{ student.student_public_id }}_{{ class_name or "all" }}_{{ term or "all" }}.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+  </script>
+</body>
+</html>

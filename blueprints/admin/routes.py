@@ -13,6 +13,7 @@ from models import (
     User, Student, Teacher, Result, SeniorStudent, Class,
     LessonPlan, Assignment,
 )
+
 from forms import (
     AdminAddStudentForm, AdminEditStudentForm, AdminEditTeacherForm,
     TeacherForm, ResultForm, SeniorDeptForm, ClassForm, ViewResultForm,
@@ -987,6 +988,10 @@ def save_results():
     entered for this subject yet", so a student who sat only some exams still
     gets results for the subjects they did complete. Subjects that already
     have a row are updated in place; nothing is ever deleted.
+
+    Teacher comment, principal comment, remark and signature image are
+    stored on every result row for the student / class / term so they are
+    always available when the result card is viewed or printed.
     """
     denied = _require_admin()
     if denied:
@@ -995,6 +1000,17 @@ def save_results():
     student_id = request.form.get('student_id')
     class_name = (request.form.get('class_name') or '').strip()
     term = (request.form.get('term') or '').strip()
+
+    teacher_comment = (request.form.get('teacher_comment') or '').strip() or None
+    principal_comment = (request.form.get('principal_comment') or '').strip() or None
+    remark = (request.form.get('remark') or '').strip() or None
+
+    signature_image = None
+    stored = save_upload(
+        request.files.get('signature_image'), prefix=f'sig_{student_id}'
+    )
+    if stored:
+        signature_image = stored
 
     student = Student.query.get_or_404(student_id)
 
@@ -1045,19 +1061,45 @@ def save_results():
             row.total_score = total
             row.percentage = total
             row.grade = grade_for(total)
+            row.teacher_comment = teacher_comment
+            row.principal_comment = principal_comment
+            row.remark = remark
+            if signature_image:
+                row.signature_image = signature_image
         else:
             db.session.add(Result(
                 student_id=student.id, subject=subject,
                 test_score=test_score, exam_score=exam_score,
                 total_score=total, percentage=total,
                 grade=grade_for(total), class_name=class_name, term=term,
+                teacher_comment=teacher_comment,
+                principal_comment=principal_comment,
+                remark=remark,
+                signature_image=signature_image,
             ))
         saved_subjects.append(subject)
+
+    # If comments / signature were supplied but no scores changed (all rows
+    # already existed), still update every row so the latest remarks persist.
+    all_rows = Result.query.filter_by(
+        student_id=student.id, class_name=class_name, term=term
+    ).all()
+    comment_changed = bool(teacher_comment or principal_comment or remark or signature_image)
+    if comment_changed:
+        for row in all_rows:
+            if teacher_comment is not None:
+                row.teacher_comment = teacher_comment
+            if principal_comment is not None:
+                row.principal_comment = principal_comment
+            if remark is not None:
+                row.remark = remark
+            if signature_image:
+                row.signature_image = signature_image
 
     for message in errors:
         flash(message, 'danger')
 
-    if not saved_subjects:
+    if not saved_subjects and not comment_changed:
         flash('No new results were saved.', 'warning')
         return redirect(url_for('admin.student_profile', id=student.id))
 
@@ -1066,10 +1108,12 @@ def save_results():
     if term == 'Term 3' and student.class_rel:
         _maybe_promote(student, class_name, term, department)
 
-    flash(
-        f'Saved {len(saved_subjects)} subject(s): {", ".join(saved_subjects)}.',
-        'success',
-    )
+    msg_parts = []
+    if saved_subjects:
+        msg_parts.append(f'{len(saved_subjects)} subject(s): {", ".join(saved_subjects)}')
+    if comment_changed:
+        msg_parts.append('comments / signature updated')
+    flash('Saved ' + '; '.join(msg_parts) + '.', 'success')
     return redirect(url_for('admin.student_profile', id=student.id))
 
 

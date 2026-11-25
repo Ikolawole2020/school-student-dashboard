@@ -86,14 +86,19 @@ def check_result():
 @public_bp.route('/download/result')
 @login_required
 def download_result():
-    """Generate a downloadable HTML results page."""
+    """Serve a standalone result card page for download as an image.
+
+    The page renders only the result card (no sidebar, topbar, or navigation)
+    using the print-optimized template. Client-side JavaScript (html2canvas)
+    converts the card to a PNG image and triggers a download.
+    """
     student_public_id = request.args.get('student_id', '').strip()
     class_name = request.args.get('class_name', '').strip()
     term = request.args.get('term', '').strip()
-    
+
     # Determine the student
     is_staff = is_admin() or is_teacher()
-    
+
     if is_staff:
         # Staff can download any student's results
         sid = request.args.get('student_id', '').strip()
@@ -107,10 +112,10 @@ def download_result():
     else:
         # Students can only download their own results
         student = current_student()
-        if not student or student.public_id != student_public_id:
+        if not student or student.student_public_id != student_public_id:
             flash('You can only download your own results.', 'danger')
             return redirect(url_for('public.home'))
-    
+
     # Get results for this student/class/term
     query = Result.query.filter_by(student_id=student.id)
     if class_name:
@@ -118,21 +123,19 @@ def download_result():
     if term:
         query = query.filter_by(term=term)
     results = query.order_by(Result.class_name, Result.term, Result.subject).all()
-    
-    # Generate HTML content
-    html_content = render_template(
-        'partials/result_print.html',
+
+    if not results:
+        flash('No results found to download.', 'warning')
+        return redirect(url_for('public.home'))
+
+    # Render the print-optimized result card as a standalone page
+    return render_template(
+        'download_result_card.html',
         student=student,
         results=results,
         class_name=class_name,
         term=term,
     )
-    
-    # Return as downloadable HTML
-    return make_response(html_content), 200, {
-        'Content-Type': 'text/html',
-        'Content-Disposition': f'attachment; filename=results_{student.public_id}_{class_name or "all"}_{term or "all"}.html'
-    }
 
 
 # Download route added to app directly - see app.py

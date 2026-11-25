@@ -118,7 +118,7 @@ block content %}
     </div>
     {% endif %}
 
-    <form method="post" action="{{ url_for('admin.save_results') }}">
+    <form method="post" action="{{ url_for('admin.save_results') }}" enctype="multipart/form-data">
       {{ form.csrf_token }}
       <input type="hidden" name="student_id" value="{{ student.id }}" />
       <input type="hidden" name="class_name" value="{{ form.class_name.data }}" />
@@ -173,6 +173,41 @@ block content %}
           </tbody>
         </table>
       </div>
+
+      <!-- Teacher / Principal Comments, Remark and Signature -->
+      <div class="card border-0 shadow-sm mt-4">
+        <div class="card-body p-4">
+          <h5 class="mb-3"><i class="fa-solid fa-pen-nib me-2 text-primary"></i>Comments &amp; Signature</h5>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="teacher_comment" class="form-label">Teacher Comment</label>
+              <textarea class="form-control" name="teacher_comment" id="teacher_comment" rows="3">{{ existing[0].teacher_comment if existing else '' }}</textarea>
+            </div>
+            <div class="col-md-4">
+              <label for="principal_comment" class="form-label">Principal Comment</label>
+              <textarea class="form-control" name="principal_comment" id="principal_comment" rows="3">{{ existing[0].principal_comment if existing else '' }}</textarea>
+            </div>
+            <div class="col-md-4">
+              <label for="remark" class="form-label">Remark</label>
+              <textarea class="form-control" name="remark" id="remark" rows="3">{{ existing[0].remark if existing else '' }}</textarea>
+            </div>
+            <div class="col-md-4">
+              <label for="signature_image" class="form-label">Signature Image</label>
+              <input type="file" class="form-control" name="signature_image" id="signature_image" accept="image/*" />
+              {% if existing and existing[0].signature_image %}
+              <div class="mt-2">
+                <img src="/uploads/{{ existing[0].signature_image }}" width="100" alt="Current signature" class="border rounded" />
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          <p class="small text-muted mt-2 mb-0">
+            <i class="fa-solid fa-circle-info me-1"></i>
+            Comments and signature are saved once per student / class / term and appear on every subject row.
+          </p>
+        </div>
+      </div>
+
       <div class="mt-4">
         <button type="submit" class="btn btn-brand px-4">
           <i class="fa-solid fa-save me-1"></i>Save All Results

@@ -116,9 +116,9 @@ School{% endblock %} {% block content %}
         <button onclick="window.print()" class="btn btn-sm btn-outline-primary">
           <i class="fa-solid fa-print me-2"></i>Print
         </button>
-        <a href="/download/result?student_id={{ student.id }}&class_name={{ class_name|default('') }}&term={{ term|default('') }}" class="btn btn-sm btn-outline-secondary" download>
+        <a href="/download/result?student_id={{ student.student_public_id }}&class_name={{ class_name|default('') }}&term={{ term|default('') }}" class="btn btn-sm btn-outline-secondary" download>
           <i class="fa-solid fa-download me-2"></i>Download
-        </button>
+        </a>
       </div>
       <div class="table-responsive">
         <table class="table table-hover">
@@ -149,6 +149,33 @@ School{% endblock %} {% block content %}
             {% endfor %}
           </tbody>
         </table>
+      </div>
+      {% if results[0].teacher_comment or results[0].principal_comment or results[0].remark or results[0].signature_image %}
+      <div class="card border-0 shadow-sm mt-4">
+        <div class="card-body p-4">
+          <h5 class="mb-3"><i class="fa-solid fa-pen-nib me-2 text-primary"></i>Comments &amp; Signature</h5>
+          {% if results[0].teacher_comment %}
+          <div class="mb-2">
+            <strong class="text-primary">Teacher Comment:</strong> {{ results[0].teacher_comment }}
+          </div>
+          {% endif %}
+          {% if results[0].principal_comment %}
+          <div class="mb-2">
+            <strong class="text-primary">Principal Comment:</strong> {{ results[0].principal_comment }}
+          </div>
+          {% endif %}
+          {% if results[0].remark %}
+          <div class="mb-2">
+            <strong class="text-primary">Remark:</strong> {{ results[0].remark }}
+          </div>
+          {% endif %}
+          {% if results[0].signature_image %}
+          <div class="mt-3">
+            <strong class="text-primary">Authorized Signature:</strong><br>
+            <img src="/uploads/{{ results[0].signature_image }}" alt="Signature" style="max-height: 60px; border: 1px solid #ccc; padding: 5px; background: white;" />
+          </div>
+          {% endif %}
+        </div>
       </div>
       {% endif %}
       {% endif %}

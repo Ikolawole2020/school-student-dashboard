@@ -8,6 +8,37 @@
 <div class="card border-0 shadow-sm">
   <div class="card-body p-4">
     {% if results %}
+    {% set total_score = results | sum(attribute='total_score') %}
+    {% set avg_pct = (results | sum(attribute='percentage')) / results | length %}
+    {% set avg_grade = grade_for(avg_pct) %}
+    <div class="result-header-card mb-4">
+      <div class="row g-3 text-center">
+        <div class="col-6 col-md-3">
+          <div class="summary-stat">
+            <div class="summary-value text-primary">{{ "%.2f" | format(avg_pct) }}%</div>
+            <div class="summary-label">Average Percentage</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="summary-stat">
+            <div class="summary-value text-success">{{ total_score | round(0) | int }}</div>
+            <div class="summary-label">Total Score</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="summary-stat">
+            <div class="summary-value {{ 'text-success' if avg_pct >= 50 else 'text-danger' }}">{{ avg_grade }}</div>
+            <div class="summary-label">Average Grade</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="summary-stat">
+            <div class="summary-value">{{ results | length }}</div>
+            <div class="summary-label">Subjects</div>
+          </div>
+        </div>
+      </div>
+    </div>
     {% with summary_label = (class_param ~ ' - ' ~ term_param) if class_param and term_param else none %}
       {% include 'partials/result_summary.html' %}
     {% endwith %}
@@ -15,7 +46,7 @@
       <button onclick="window.print()" class="btn btn-sm btn-outline-primary">
         <i class="fa-solid fa-print me-2"></i>Print
       </button>
-      <a href="/download/result?class_name={{ class_param|default('') }}&term={{ term_param|default('') }}&student_id={{ student.id }}" class="btn btn-sm btn-outline-secondary" download>
+      <a href="/download/result?class_name={{ class_param|default('') }}&term={{ term_param|default('') }}&student_id={{ student.student_public_id }}" class="btn btn-sm btn-outline-secondary" download>
         <i class="fa-solid fa-download me-2"></i>Download
       </a>
     </div>
@@ -49,6 +80,34 @@
         </tbody>
       </table>
     </div>
+    {% if results[0].teacher_comment or results[0].principal_comment or results[0].remark or results[0].signature_image %}
+    <div class="card border-0 shadow-sm mt-4">
+      <div class="card-body p-4">
+        <h5 class="mb-3"><i class="fa-solid fa-pen-nib me-2 text-primary"></i>Comments &amp; Signature</h5>
+        {% if results[0].teacher_comment %}
+        <div class="mb-2">
+          <strong class="text-primary">Teacher Comment:</strong> {{ results[0].teacher_comment }}
+        </div>
+        {% endif %}
+        {% if results[0].principal_comment %}
+        <div class="mb-2">
+          <strong class="text-primary">Principal Comment:</strong> {{ results[0].principal_comment }}
+        </div>
+        {% endif %}
+        {% if results[0].remark %}
+        <div class="mb-2">
+          <strong class="text-primary">Remark:</strong> {{ results[0].remark }}
+        </div>
+        {% endif %}
+        {% if results[0].signature_image %}
+        <div class="mt-3">
+          <strong class="text-primary">Authorized Signature:</strong><br>
+          <img src="/uploads/{{ results[0].signature_image }}" alt="Signature" style="max-height: 60px; border: 1px solid #ccc; padding: 5px; background: white;" />
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
     {% else %}
     <div class="empty-state">
       <i class="fa-solid fa-chart-line"></i>

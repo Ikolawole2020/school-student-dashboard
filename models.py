@@ -74,6 +74,10 @@ class Result(db.Model):
     total_score = db.Column(db.Float, nullable=False)
     percentage = db.Column(db.Float, nullable=False)
     grade = db.Column(db.String(5), nullable=False)
+    teacher_comment = db.Column(db.Text, nullable=True)
+    principal_comment = db.Column(db.Text, nullable=True)
+    remark = db.Column(db.Text, nullable=True)
+    signature_image = db.Column(db.String(200), nullable=True)
     student = db.relationship('Student', backref='results')
 
 class Assignment(db.Model):

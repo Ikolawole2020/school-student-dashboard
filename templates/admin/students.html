@@ -94,7 +94,19 @@ block content %}
             title="Set password"
           >
             <i class="fa-solid fa-key"></i>
-          </a>
+          
+  <a
+    href="{% url 'admin.promote_student' s.id %}"
+    class="btn btn-action success"
+    title="Promote">
+    <i class="fa-solid fa-arrow-up">
+  </a>
+  <a
+    href="{% url 'admin.demote_student' s.id %}"
+    class="btn btn-action danger"
+    title="Demote">
+    <i class="fa-solid fa-arrow-down">
+  </a></a>
           <form
             method="post"
             action="/admin/students/{{ s.id }}/delete"

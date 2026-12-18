@@ -31,6 +31,8 @@
             <th>Total Score</th>
             <th>Percentage</th>
             <th>Grade</th>
+            <th>Remark</th>
+            <th>Signature</th>
           </tr>
         </thead>
         <tbody>
@@ -44,6 +46,8 @@
             <td>{{ result.total_score }}</td>
             <td>{{ "%.2f"|format(result.percentage) }}%</td>
             <td><span class="badge bg-primary">{{ result.grade }}</span></td>
+            <td>{{ result.remark or '--' }}</td>
+            <td>{{ result.signature or '--' }}</td>
           </tr>
           {% endfor %}
         </tbody>

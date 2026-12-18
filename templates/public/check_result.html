@@ -130,6 +130,8 @@ School{% endblock %} {% block content %}
               <th><i class="fa-solid fa-calculator me-2"></i>Total Score</th>
               <th><i class="fa-solid fa-percentage me-2"></i>Percentage</th>
               <th><i class="fa-solid fa-award me-2"></i>Grade</th>
+<th>Remark</th>
+<th>Signature</th>
             </tr>
           </thead>
           <tbody>
@@ -145,6 +147,8 @@ School{% endblock %} {% block content %}
                 </span>
               </td>
               <td>{{ r.grade }}</td>
+<td>{{ r.remark or '--' }}</td>
+<td>{{ r.signature or '--' }}</td>
             </tr>
             {% endfor %}
           </tbody>
